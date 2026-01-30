@@ -2,9 +2,66 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Hello</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple AI Thing</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+      textarea { width: 100%; height: 110px; padding: 10px; }
+      button { padding: 10px 14px; margin-top: 10px; }
+      pre { white-space: pre-wrap; background: #f6f8fa; padding: 12px; border-radius: 8px; }
+      .row { display: flex; gap: 10px; align-items: center; }
+      small { opacity: 0.7; }
+    </style>
   </head>
   <body>
-    <h1>Hello World</h1>
+    <h1>Simple AI Thing</h1>
+    <p><small>Type something. Click Ask. It replies. That’s the whole product.</small></p>
+
+    <textarea id="prompt" placeholder="Ask me something..."></textarea>
+    <div class="row">
+      <button id="ask">Ask</button>
+      <span id="status"></span>
+    </div>
+
+    <h3>Reply</h3>
+    <pre id="out">…</pre>
+
+    <script>
+      // IMPORTANT: set this to your Worker URL in step 2
+      const API_BASE = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+
+      const promptEl = document.getElementById("prompt");
+      const outEl = document.getElementById("out");
+      const statusEl = document.getElementById("status");
+      const askBtn = document.getElementById("ask");
+
+      askBtn.addEventListener("click", async () => {
+        const prompt = promptEl.value.trim();
+        if (!prompt) return;
+
+        outEl.textContent = "";
+        statusEl.textContent = "Thinking…";
+        askBtn.disabled = true;
+
+        try {
+          const r = await fetch(`${API_BASE}/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt })
+          });
+
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || "Request failed");
+
+          outEl.textContent = data.reply || "(no text)";
+        } catch (e) {
+          outEl.textContent = `Error: ${e.message}`;
+        } finally {
+          statusEl.textContent = "";
+          askBtn.disabled = false;
+        }
+      });
+    </script>
   </body>
 </html>
+
